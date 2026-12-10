@@ -8,7 +8,7 @@ const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const SAVE_FAILURE =
-  "Table requests are not being saved right now. Try again later, or email hello@darrensspeakeasy.com.";
+  "Table requests are not being saved right now. Try again later, call or text 206-430-8643, or email darrensbarrenton@gmail.com.";
 
 export type InquiryField = (typeof FIELDS)[number];
 

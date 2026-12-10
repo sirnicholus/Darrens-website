@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
+import { closeSync, createReadStream, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, isAbsolute, relative, resolve } from "node:path";
 import { repoRoot, siteSource } from "./paths.ts";
@@ -54,9 +54,28 @@ function resolveRequest(root: string, rawUrl: string): string | null {
   return full;
 }
 
+function contentType(filePath: string): string {
+  const type = MIME[extname(filePath).toLowerCase()] ?? "application/octet-stream";
+  if (type !== "image/jpeg") return type;
+  let handle: number | null = null;
+  try {
+    handle = openSync(filePath, "r");
+    const header = Buffer.alloc(12);
+    const read = readSync(handle, header, 0, 12, 0);
+    if (read >= 12 && header.toString("ascii", 0, 4) === "RIFF" && header.toString("ascii", 8, 12) === "WEBP") {
+      return "image/webp";
+    }
+  } catch {
+    return type;
+  } finally {
+    if (handle !== null) closeSync(handle);
+  }
+  return type;
+}
+
 function sendFile(req: IncomingMessage, res: ServerResponse, filePath: string): void {
   const stat = statSync(filePath);
-  const type = MIME[extname(filePath).toLowerCase()] ?? "application/octet-stream";
+  const type = contentType(filePath);
   const range = req.headers.range;
 
   if (range) {
