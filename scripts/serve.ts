@@ -2,6 +2,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, isAbsolute, relative, resolve } from "node:path";
 import { repoRoot, siteSource } from "./paths.ts";
+import { CONTACT_SAVE_FAILURE, contactStoreFromEnv, submitContact } from "./contact-message.ts";
 import { inquiryStoreFromEnv, SAVE_FAILURE, submitInquiry } from "./reservation-request.ts";
 
 const MIME: Record<string, string> = {
@@ -147,9 +148,9 @@ function sameOrigin(req: IncomingMessage): boolean {
   }
 }
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
+async function readJson(req: IncomingMessage, maxBytes = 2048): Promise<unknown> {
   const declared = Number(req.headers["content-length"] ?? "0");
-  if (Number.isFinite(declared) && declared > 2048) {
+  if (Number.isFinite(declared) && declared > maxBytes) {
     throw new Error("too-large");
   }
   const chunks: Buffer[] = [];
@@ -157,7 +158,7 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
   for await (const chunk of req) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buffer.length;
-    if (total > 2048) throw new Error("too-large");
+    if (total > maxBytes) throw new Error("too-large");
     chunks.push(buffer);
   }
   const text = Buffer.concat(chunks).toString("utf8");
@@ -167,6 +168,7 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
 
 loadLocalEnv();
 const inquiries = inquiryStoreFromEnv(process.env);
+const contacts = contactStoreFromEnv(process.env);
 
 async function handleReservation(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (!sameOrigin(req)) {
@@ -196,6 +198,34 @@ async function handleReservation(req: IncomingMessage, res: ServerResponse): Pro
   sendJson(res, result.status, result.body);
 }
 
+async function handleContact(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (!sameOrigin(req)) {
+    sendJson(res, 403, { state: "error", message: "Send this message from the contact page." });
+    return;
+  }
+  const type = req.headers["content-type"];
+  if (typeof type !== "string" || !type.toLowerCase().startsWith("application/json")) {
+    sendJson(res, 415, { state: "error", message: "Send the name, email, and message again." });
+    return;
+  }
+  let body: unknown;
+  try {
+    body = await readJson(req, 16384);
+  } catch (caught) {
+    const tooLarge = caught instanceof Error && caught.message === "too-large";
+    sendJson(res, 400, {
+      state: "error",
+      message: tooLarge
+        ? "That message is too long. Send only the name, email, and message."
+        : "Send only the name, email, and message.",
+    });
+    return;
+  }
+  const header = req.headers["idempotency-key"];
+  const result = await submitContact(body, typeof header === "string" ? header : undefined, contacts);
+  sendJson(res, result.status, result.body);
+}
+
 const root = siteDir();
 if (!existsSync(resolve(root, "index.html"))) {
   console.error(`No index.html in ${root}. Run npm run build before npm start.`);
@@ -205,6 +235,18 @@ if (!existsSync(resolve(root, "index.html"))) {
 const port = portFromEnv();
 const server = createServer((req, res) => {
   const pathname = (req.url ?? "/").split("?")[0] ?? "/";
+  if (pathname === "/api/contact-messages") {
+    if (req.method !== "POST") {
+      res.writeHead(405, { Allow: "POST" });
+      res.end();
+      return;
+    }
+    void handleContact(req, res).catch(() => {
+      if (!res.headersSent) sendJson(res, 503, { state: "error", message: CONTACT_SAVE_FAILURE });
+      else res.end();
+    });
+    return;
+  }
   if (pathname === "/api/reservation-requests") {
     if (req.method !== "POST") {
       res.writeHead(405, { Allow: "POST" });

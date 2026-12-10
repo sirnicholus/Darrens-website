@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.ts",
     "verify:reservations": "node scripts/verify-reservation.ts",
+    "verify:contact": "node scripts/verify-contact.ts",
     "verify:events": "node scripts/verify-events.ts"
   },
   "devDependencies": {

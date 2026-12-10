@@ -43,3 +43,16 @@ a.scroll-cue, a.scroll-cue:visited { color: #bdc7d0; }
 .lightbox.is-unavailable img { display: none; }
 .lightbox-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 body.lightbox-open { overflow: hidden; }
+.contact-details { overflow-wrap: break-word; }
+.contact-details a,
+.contact-details a:visited { color: #f5f3eb; text-underline-offset: 0.18em; }
+.contact-details a:hover,
+.contact-details a:focus-visible { color: var(--ice); }
+.contact-details .hours-note { color: #73808a; }
+#contact-form .form-status { display: block; margin: 14px 0 0; color: var(--ice); font: 14px/1.45 'DM Sans', sans-serif; letter-spacing: 0; text-align: center; }
+#contact-form .form-status:empty { display: none; }
+#contact-form .form-status.is-error { color: #ffb4a8; }
+#contact-form .form-status:focus { outline: 2px solid var(--ice); outline-offset: 3px; }
+#contact-form button:disabled { cursor: wait; opacity: .72; }
+#contact-form input[aria-invalid="true"],
+#contact-form textarea[aria-invalid="true"] { border-color: #ffb4a8; }

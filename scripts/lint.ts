@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { renderContactDetails } from "./contact-content.ts";
 import { browserSource, catalog, eventsViewPath, partitionEvents, renderEvents, renderSocial } from "./events-content.ts";
 import { HASH_PAGES, hashFor, repoRoot, siteSource } from "./paths.ts";
 
@@ -187,9 +188,56 @@ if (!js.includes("target===lightbox") || !js.includes("closeLightbox") || !js.in
   fail("Gallery viewer must close from the backdrop and Escape");
 }
 
+const contactAt = html.indexOf('id="contact"');
+const contactOpen = contactAt < 0 ? -1 : html.lastIndexOf("<section", contactAt);
+const contactClose = contactAt < 0 ? -1 : html.indexOf("</section>", contactAt);
+const contact = contactOpen < 0 || contactClose < 0 ? "" : html.slice(contactOpen, contactClose);
+if (!contact.includes("FIND<br>THE DOOR.")) fail("Contact heading must stay FIND THE DOOR.");
+if (!contact.includes('class="page-content contact-layout"')) fail("Contact must keep the v10 two-column layout");
+if (!css.includes(".form-layout,.contact-layout{display:grid;grid-template-columns:1fr minmax(340px,540px)")) {
+  fail("Contact layout must stay two columns beside the form");
+}
+if (!css.includes(".form-layout,.contact-layout{grid-template-columns:1fr}")) {
+  fail("Contact layout must stack on a narrow screen");
+}
+if (/<iframe\b/i.test(contact)) fail("Contact must present the map as a link, not an embed");
+if (contact.includes("hello@darrensspeakeasy.com") || contact.includes("events@darrensspeakeasy.com")) {
+  fail("Contact must use the venue email, not the prototype inboxes");
+}
+if (contact.includes("this prototype does not send")) fail("Contact send must leave the preview demo behind");
+const detailsMarker = '<div class="contact-details">';
+const detailsStart = contact.indexOf(detailsMarker);
+const detailsEnd = detailsStart < 0 ? -1 : contact.indexOf("</div>", detailsStart);
+const details = detailsStart < 0 || detailsEnd < 0 ? "" : contact.slice(detailsStart + detailsMarker.length, detailsEnd);
+if (details !== renderContactDetails()) fail("Contact details drifted from the verified venue facts");
+const formStart = contact.indexOf('id="contact-form"');
+const form = formStart < 0 ? "" : contact.slice(formStart, contact.indexOf("</form>", formStart));
+const contactOrder = [">NAME<input", ">EMAIL<input", ">MESSAGE<textarea"].map((label) => form.indexOf(label));
+if (
+  contactOrder.some((index) => index < 0) ||
+  contactOrder.some((index, position) => position > 0 && index < contactOrder[position - 1]!)
+) {
+  fail("Contact fields must stay name, email, message");
+}
+if (!form.includes('action="/api/contact-messages"') || form.includes("/api/reservation-requests")) {
+  fail("Contact messages must post to their own endpoint");
+}
+if (!form.includes('id="send-message"') || !form.includes(">SEND MESSAGE<")) fail("Contact submit must stay SEND MESSAGE");
+if (!form.includes('id="message-status"') || !form.includes('role="status"') || !form.includes('aria-live="assertive"')) {
+  fail("Contact feedback must be an on-page live region");
+}
+if (!form.includes("This sends a note to the bar. It does not request a table.")) {
+  fail("A contact message must stay distinct from a table request");
+}
+if (form.includes("YOU'RE ON THE LIST") || form.includes("REQUEST A TABLE")) fail("Contact form reused the reservation confirmation");
+if (!js.includes("/api/contact-messages") || !js.includes("contactPending") || !js.includes("MESSAGE RECEIVED")) {
+  fail("Contact submit must send one idempotent message and show received on the page");
+}
+if (js.includes("this prototype does not send email")) fail("Contact preview demo is still wired to Send Message");
+
 if (failures.length > 0) {
   for (const message of failures) console.error(`FAIL ${message}`);
   process.exit(1);
 }
 
-console.log("Lint passed: verified markup, CSS baselines, hash history, events, social accounts, and ignored secrets.");
+console.log("Lint passed: verified markup, CSS baselines, hash history, events, social accounts, contact, and ignored secrets.");
