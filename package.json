@@ -13,7 +13,8 @@
     "lint": "node scripts/lint.ts",
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.ts",
-    "verify:reservations": "node scripts/verify-reservation.ts"
+    "verify:reservations": "node scripts/verify-reservation.ts",
+    "verify:events": "node scripts/verify-events.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

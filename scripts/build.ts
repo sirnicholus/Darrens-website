@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { writeBrowserModule } from "./events-content.ts";
 import { repoRoot, siteSource } from "./paths.ts";
+
+writeBrowserModule();
 
 const dist = resolve(repoRoot, "dist");
 

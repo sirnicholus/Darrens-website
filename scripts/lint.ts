@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { browserSource, catalog, eventsViewPath, partitionEvents, renderEvents, renderSocial } from "./events-content.ts";
 import { HASH_PAGES, hashFor, repoRoot, siteSource } from "./paths.ts";
 
 const failures: string[] = [];
@@ -99,9 +100,53 @@ if (!js.includes("Idempotency-Key") || !js.includes("inquiryPending") || !js.inc
   fail("Reservation submit must send one idempotent request");
 }
 
+const eventsJs = existsSync(eventsViewPath) ? readFileSync(eventsViewPath, "utf8") : "";
+if (eventsJs !== browserSource()) fail("events-view.js drifted from the typed event source");
+const eventsSyntax = spawnSync(process.execPath, ["--check", eventsViewPath], { encoding: "utf8" });
+if (eventsSyntax.status !== 0) fail(eventsSyntax.stderr || "events-view.js failed syntax check");
+
+if (!html.includes("GOOD NIGHTS.<br>DEEP CUTS.")) fail('Events heading must stay GOOD NIGHTS. / DEEP CUTS.');
+if (!html.includes("STAY IN<br>THE LOOP.")) fail('Social heading must stay STAY IN / THE LOOP.');
+if (!html.includes('class="page-bg bg-artist"') || !html.includes('class="page-bg bg-tv"')) {
+  fail("Events and Social must keep the artist-wall and television backgrounds");
+}
+
+function innerUntil(marker: string, from: number, closer: string): string {
+  const start = html.indexOf(marker, from);
+  if (start < 0) return "";
+  const openEnd = start + marker.length;
+  const close = html.indexOf(closer, openEnd);
+  return close < 0 ? "" : html.slice(openEnd, close);
+}
+
+const eventsAt = html.indexOf('id="events"');
+const socialAt = html.indexOf('id="social"');
+const eventMarkup = innerUntil('id="event-list" data-event-state="current">', eventsAt, "</div></div></section>");
+const socialMarkup = innerUntil('id="social-links">', socialAt, "</div></div></section>");
+const renderedEvents = renderEvents(partitionEvents(catalog, new Date("2026-12-10T18:00:00.000Z")));
+const renderedSocial = renderSocial(catalog.social);
+if (eventMarkup !== renderedEvents) fail("Events list drifted from the typed lineup");
+if (socialMarkup !== renderedSocial) fail("Social links drifted from the typed accounts");
+
+const eventOrder = ["THE THROWBACK", "THE REPLAY", "THE WIND DOWN"].map((name) => eventMarkup.indexOf(name));
+if (eventOrder.some((index) => index < 0) || eventOrder.some((index, position) => position > 0 && index < eventOrder[position - 1]!)) {
+  fail("Event order must stay Friday, Saturday, Sunday");
+}
+const socialOrder = ["INSTAGRAM", "TIKTOK", "YOUTUBE"].map((name) => socialMarkup.indexOf(name));
+if (socialOrder.some((index) => index < 0) || socialOrder.some((index, position) => position > 0 && index < socialOrder[position - 1]!)) {
+  fail("Social order must stay Instagram, TikTok, YouTube");
+}
+if (socialMarkup.includes('href="#"') || eventMarkup.includes('href="#"')) fail("Placeholder hash links are still live");
+if (!socialMarkup.includes('href="https://www.instagram.com/darrensspeakeasy"')) fail("Instagram must use the venue account");
+if ((socialMarkup.match(/href="/g) ?? []).length !== 1) fail("Only the verified Instagram account may navigate");
+if (/\$\d|\btickets?\b|iframe|live feed/i.test(`${eventMarkup}\n${eventsJs}`)) {
+  fail("Events must not invent prices, ticket links, or a live feed");
+}
+if (catalog.dated.length !== 0) fail("Dated events need a venue-published start and end before they are listed");
+
 if (failures.length > 0) {
   for (const message of failures) console.error(`FAIL ${message}`);
   process.exit(1);
 }
 
-console.log("Lint passed: verified markup, CSS baselines, hash history, assets, and ignored secrets.");
+console.log("Lint passed: verified markup, CSS baselines, hash history, events, social accounts, and ignored secrets.");
