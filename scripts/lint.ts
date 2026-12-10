@@ -144,6 +144,49 @@ if (/\$\d|\btickets?\b|iframe|live feed/i.test(`${eventMarkup}\n${eventsJs}`)) {
 }
 if (catalog.dated.length !== 0) fail("Dated events need a venue-published start and end before they are listed");
 
+const galleryAt = html.indexOf('id="gallery"');
+const galleryEnd = html.indexOf('id="social"', galleryAt);
+const gallery = galleryAt < 0 || galleryEnd < 0 ? "" : html.slice(galleryAt, galleryEnd);
+if (!gallery.includes("THE ROOM<br>REMEMBERS.")) fail("Gallery heading must stay THE ROOM REMEMBERS.");
+const galleryTiles: Array<[string, string, string, string]> = [
+  ["assets/venue/record-wall.jpg", "Wall covered with classic CD artwork", "1157", "1536"],
+  ["assets/venue/retro-tv.jpg", "Wall of pop and hip-hop artist portraits", "1536", "1157"],
+  ["assets/venue/boombox-corner.jpg", "Laptop showing an earlier Darren's page titled Proof of Vibe", "1157", "1536"],
+  ["assets/venue/artist-wall.jpg", "Guests gathered at Darren's bar", "1157", "1536"],
+  ["assets/venue/album-door.jpg", "Door surrounded by album and movie covers", "1157", "1536"],
+  ["assets/venue/cd-wall.jpg", "Vintage boombox, telephone, and wall art", "1157", "1536"],
+  ["assets/venue/bar-wall.png", "Guest beside Darren's wall of record covers", "806", "1074"],
+];
+let tileCursor = 0;
+for (const [src, alt, width, height] of galleryTiles) {
+  const at = gallery.indexOf(`src="${src}"`, tileCursor);
+  if (at < 0) {
+    fail(`Gallery tile missing or out of order: ${src}`);
+    continue;
+  }
+  const tagStart = gallery.lastIndexOf("<img", at);
+  const tagEnd = gallery.indexOf(">", at);
+  const tag = tagStart < 0 || tagEnd < 0 ? "" : gallery.slice(tagStart, tagEnd);
+  if (!tag.includes(`alt="${alt}"`)) fail(`Gallery alt drifted for ${src}`);
+  if (!tag.includes(`width="${width}"`) || !tag.includes(`height="${height}"`)) fail(`Gallery dimensions drifted for ${src}`);
+  if (!tag.includes('loading="lazy"')) fail(`Off-screen gallery photo should lazy-load: ${src}`);
+  tileCursor = at + src.length;
+}
+const gallerySrcs = [...gallery.matchAll(/src="([^"]+)"/g)].map((match) => match[1]);
+if (gallerySrcs.length !== galleryTiles.length || gallerySrcs.some((src, index) => src !== galleryTiles[index]?.[0])) {
+  fail("Gallery must keep the seven approved venue photos in source order");
+}
+if ((gallery.match(/<button\b/g) ?? []).length !== 7) fail("Gallery must keep seven tiles");
+if (!css.includes("object-fit:cover") || !css.includes(".gallery-grid img{width:100%;height:100%;object-fit:cover")) {
+  fail("Gallery crops must stay object-fit cover");
+}
+if (!html.includes('id="gallery-lightbox"') || !html.includes('aria-label="Close image"')) {
+  fail("Gallery viewer must keep a close button");
+}
+if (!js.includes("target===lightbox") || !js.includes("closeLightbox") || !js.includes("Escape")) {
+  fail("Gallery viewer must close from the backdrop and Escape");
+}
+
 if (failures.length > 0) {
   for (const message of failures) console.error(`FAIL ${message}`);
   process.exit(1);
