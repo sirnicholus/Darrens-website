@@ -1,0 +1,21 @@
+{
+  "name": "darrens-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Darren's Speakeasy. The public site is the verified static prototype in reference/Ref.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.ts",
+    "start": "node scripts/serve.ts --dir dist",
+    "lint": "node scripts/lint.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
