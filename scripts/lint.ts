@@ -73,6 +73,32 @@ for (const asset of assets) {
   if (!existsSync(resolve(siteSource, asset))) fail(`Missing asset ${asset}`);
 }
 
+const reservationStart = html.indexOf('id="reservation-form"');
+const reservationForm = reservationStart === -1 ? "" : html.slice(reservationStart, html.indexOf("</form>", reservationStart));
+const reservationOrder = [">DATE<input", ">TIME<select", ">PARTY SIZE<select", ">NAME<input", ">EMAIL<input"].map((label) =>
+  reservationForm.indexOf(label),
+);
+if (!html.includes("MEET US<br>AFTER DARK.")) fail("Reservation heading drifted from v10");
+if (reservationOrder.some((index) => index < 0) || reservationOrder.some((index, position) => position > 0 && index < reservationOrder[position - 1]!)) {
+  fail("Reservation fields must stay date, time, party size, name, email");
+}
+for (const option of ["7:00 PM", "8:30 PM", "10:00 PM", "2 guests", "6+ guests", "REQUEST A TABLE"]) {
+  if (!reservationForm.includes(option)) fail(`Reservation form missing ${option}`);
+}
+if (!reservationForm.includes("These times are request preferences, not confirmed availability.")) {
+  fail("Reservation times must stay labeled as preferences");
+}
+if (!html.includes("REQUEST RECEIVED") || !html.includes("YOU'RE ON THE LIST.")) {
+  fail("Reservation success state drifted from the prototype");
+}
+if (!html.includes("This is not a confirmed booking.")) {
+  fail("A received request must not be presented as a confirmed booking");
+}
+if (html.includes("Prototype only")) fail("Reservation form still describes itself as a non-submitting prototype");
+if (!js.includes("Idempotency-Key") || !js.includes("inquiryPending") || !js.includes("/api/reservation-requests")) {
+  fail("Reservation submit must send one idempotent request");
+}
+
 if (failures.length > 0) {
   for (const message of failures) console.error(`FAIL ${message}`);
   process.exit(1);

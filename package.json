@@ -12,7 +12,8 @@
     "start": "node scripts/serve.ts --dir dist",
     "lint": "node scripts/lint.ts",
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/build.ts"
+    "build": "node scripts/build.ts",
+    "verify:reservations": "node scripts/verify-reservation.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
