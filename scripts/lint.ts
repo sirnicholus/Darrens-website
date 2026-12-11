@@ -3,6 +3,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { renderContactDetails } from "./contact-content.ts";
 import { browserSource, catalog, eventsViewPath, partitionEvents, renderEvents, renderSocial } from "./events-content.ts";
+import {
+  COOK_ORDER_NOTE,
+  COOK_PAGE_LABEL,
+  COOK_POSTER_SRC,
+  COOK_VIDEO_SRC,
+  countMenuItems,
+  renderCookSection,
+  venueReview,
+} from "./menu-content.ts";
 import { HASH_PAGES, hashFor, repoRoot, siteSource } from "./paths.ts";
 
 const failures: string[] = [];
@@ -50,6 +59,47 @@ for (const snippet of requiredCss) {
 if (!js.includes("history.pushState") || !js.includes("'popstate'") || !js.includes("#${target.id}")) {
   fail("Hash back/forward behavior is missing from app.js");
 }
+if (!js.includes(`const ROUTE_ORDER=[${HASH_PAGES.map((page) => `'${page}'`).join(",")}]`)) {
+  fail("Drawer order must follow the page list");
+}
+
+const cookSection = renderCookSection();
+const cookCounts = countMenuItems();
+const cookArticles = cookSection.match(/class="cook-item"/g)?.length ?? 0;
+if (!html.includes(cookSection)) fail("Let Him Cook! page drifted from the menu source");
+if (!html.includes(`data-page="let-him-cook">${COOK_PAGE_LABEL}`)) fail("Menu drawer label must stay Let Him Cook!");
+if (!cookSection.includes(`<h1>${COOK_PAGE_LABEL}</h1>`)) fail("Page heading must stay Let Him Cook!");
+if (!cookSection.includes(COOK_ORDER_NOTE)) fail("Let Him Cook! must say Place orders at the bar");
+if (html.includes(COOK_VIDEO_SRC) || html.includes(COOK_POSTER_SRC)) fail("Cook footage must not be requested from the markup");
+if (/<video[^>]*\ssrc=/.test(cookSection)) fail("Cook video source must be assigned from the page script");
+if (!cookSection.includes('muted loop playsinline preload="none"')) fail("Cook video must stay muted, inline, and unloaded");
+if (!js.includes("cookVideo.src=COOK_VIDEO_SRC") || !js.includes("syncCookVideo(target.id==='let-him-cook')")) {
+  fail("Cook video must load only while Let Him Cook! is open");
+}
+if (!js.includes("Pause background video") || !js.includes("Play background video") || !html.includes('id="cook-playback"')) {
+  fail("Cook playback control must expose play and pause");
+}
+if (cookArticles !== cookCounts.drinks + cookCounts.appetizers + cookCounts.entrees + cookCounts.dessert) {
+  fail("Rendered menu items do not match the menu source");
+}
+if (cookCounts.drinks !== 69 || cookCounts.appetizers !== 3 || cookCounts.entrees !== 5 || cookCounts.dessert !== 1) {
+  fail("Menu counts drifted from the verified venue pages");
+}
+const cookOrder = ["cook-drinks", "cook-appetizers", "cook-entrees", "cook-dessert"].map((id) => cookSection.indexOf(`id="${id}"`));
+if (cookOrder.some((index, position) => index < 0 || (position > 0 && index < cookOrder[position - 1]!))) {
+  fail("Menu categories must stay Drinks, Appetizers, Entrées, Dessert");
+}
+const entreeSlice = cookSection.slice(cookSection.indexOf('id="cook-entrees"'), cookSection.indexOf('id="cook-dessert"'));
+const appetizerSlice = cookSection.slice(cookSection.indexOf('id="cook-appetizers"'), cookSection.indexOf('id="cook-entrees"'));
+if (entreeSlice.includes("$1.50")) fail("Entrée add-ons have no published price");
+if ((appetizerSlice.match(/\$1\.50/g) ?? []).length !== 5) fail("Appetizer add-ons must keep the five published $1.50 prices");
+if ((cookSection.match(/cook-name">Samosas/g) ?? []).length !== 2 || (cookSection.match(/cook-name">Loaded Tators/g) ?? []).length !== 2) {
+  fail("Appetizer and entrée portions that share a name must both stay on the page");
+}
+if (/<form\b/i.test(cookSection)) fail("Let Him Cook! stays browse-only");
+for (const note of venueReview) {
+  if (html.includes(note)) fail("Venue review notes must stay off the public page");
+}
 
 const syntax = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
 if (syntax.status !== 0) fail(syntax.stderr || "app.js failed syntax check");
@@ -70,6 +120,8 @@ const assets = [
   "assets/venue/record-wall.jpg",
   "assets/venue/retro-tv.jpg",
   "assets/venue/venue-loop.mp4",
+  COOK_VIDEO_SRC,
+  COOK_POSTER_SRC,
 ];
 for (const asset of assets) {
   if (!existsSync(resolve(siteSource, asset))) fail(`Missing asset ${asset}`);

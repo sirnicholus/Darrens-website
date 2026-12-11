@@ -7,6 +7,7 @@ export const siteSource = resolve(repoRoot, "reference/Ref");
 export const HASH_PAGES = [
   "home",
   "about",
+  "let-him-cook",
   "reservations",
   "events",
   "gallery",

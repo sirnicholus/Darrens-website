@@ -32,14 +32,23 @@ Approved files live in `reference/Ref` and are copied byte for byte into `dist/`
 | `assets/venue/retro-tv.jpg` | Social background |
 | `assets/venue/cd-wall.jpg` | Contact background |
 | `assets/venue/boombox-corner.jpg` | Gallery tile |
+| `assets/venue/cook-loop.mp4` | Let Him Cook! background. H.264, no audio |
+| `assets/venue/cook-poster.jpg` | Still shown while the background video is unavailable or reduced motion is enabled |
 
 `album-door.jpg`, `artist-wall.jpg`, `boombox-corner.jpg`, `cd-wall.jpg`, `record-wall.jpg`, and `retro-tv.jpg` are WebP data in `.jpg` names. The local server reads the file header and sends `image/webp`. Keep those names; the verified markup and lint list depend on them.
 
-Public copy has three sources:
+Public copy has four sources:
 
 - Page structure, headings, gallery captions, and both forms are in `reference/Ref/index.html`.
 - The Friday, Saturday, and Sunday lineup and the social row are in `scripts/events-content.ts`. `npm run build` rewrites `reference/Ref/events-view.js` from that file.
 - Address, hours, phone, email, directions, map, Instagram, and Facebook are in `scripts/contact-content.ts`. After editing those facts, put the result of `renderContactDetails()` back into the contact details block. `npm run lint` requires the HTML to match that function.
+- The Let Him Cook! menu is in `scripts/menu-content.ts`. After editing a price, name, or description, put the result of `renderCookSection()` back into `reference/Ref/index.html`. The page is browse-only. Orders stay at the bar.
+
+## Let Him Cook! background
+
+The menu page loads `assets/venue/cook-loop.mp4` and `assets/venue/cook-poster.jpg` only on Let Him Cook!. The source clip is `PXL_20260912_081818043.mp4`. Store camera originals outside `reference/Ref` so they stay out of public builds.
+
+To replace the footage, export a fast-start H.264 copy with no audio track to `reference/Ref/assets/venue/cook-loop.mp4`. Export a still from the same clip to `reference/Ref/assets/venue/cook-poster.jpg`. To adjust the crop for a different subject, change `--cook-focus` on `.cook-page` in `reference/Ref/styles.css`.
 
 Add a dated night only after the venue publishes a start and an end. Use `America/Los_Angeles` instants on `datedEvents` in `scripts/events-content.ts`. Leave `href` empty for a social account the venue has not published. The build keeps that label visible and inactive.
 
