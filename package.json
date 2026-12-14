@@ -5,7 +5,7 @@
   "description": "Darren's Speakeasy. The public site is the verified static prototype in reference/Ref.",
   "type": "module",
   "engines": {
-    "node": ">=22.18.0"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "node scripts/serve.ts",
