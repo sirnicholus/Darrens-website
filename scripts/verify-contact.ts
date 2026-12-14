@@ -4,10 +4,6 @@ import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  DIRECTIONS_HREF,
-  FACEBOOK_HREF,
-  INSTAGRAM_HREF,
-  MAP_HREF,
   PHONE_DISPLAY,
   PHONE_HREF,
   renderContactDetails,
@@ -233,6 +229,12 @@ async function verifyLinks(): Promise<void> {
   assert.equal(contact.includes("<iframe"), false);
   assert.equal(contact.includes("hello@darrensspeakeasy.com"), false);
   assert.equal(contact.includes("events@darrensspeakeasy.com"), false);
+  assert.equal(contact.includes("maps.apple.com"), false);
+  assert.equal(contact.includes("facebook.com"), false);
+  assert.equal(contact.includes("instagram.com"), false);
+  const socialAt = page.indexOf('id="social"');
+  const social = page.slice(socialAt, contactAt);
+  assert.match(social, /href="https:\/\/www\.instagram\.com\/darrensspeakeasy"/);
 
   const home = await fetchText("https://darrensspeakeasyrenton.com/");
   assert.equal(home.ok, true);
@@ -249,27 +251,6 @@ async function verifyLinks(): Promise<void> {
   assert.match(venueContact.text, new RegExp(PHONE_DISPLAY.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(venueContact.text, new RegExp(VENUE_EMAIL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(venueContact.text, new RegExp(`href="${PHONE_HREF}"`));
-  assert.match(venueContact.text, new RegExp(`href="${INSTAGRAM_HREF}"`));
-  assert.match(venueContact.text, new RegExp(`href="${FACEBOOK_HREF}"`));
-
-  const map = await fetchText(MAP_HREF);
-  assert.equal(map.ok, true);
-  assert.match(map.text, /Darren(?:'|&#0?39;|&#x27;)s Speakeasy/);
-  assert.match(map.text, /200 S Tobin St/);
-  assert.match(map.text, /98057/);
-  assert.match(map.text, /430-8643|4308643/);
-
-  const directions = await fetchText(DIRECTIONS_HREF);
-  assert.equal(directions.ok, true);
-  assert.match(directions.text, /Darren|Tobin|98057/i);
-
-  const profile = await fetchText(INSTAGRAM_HREF);
-  assert.equal(profile.ok, true);
-  assert.match(profile.text, /og:title" content="Darren(?:&#039;|')s Speakeasy \/ Renton Bar \(&#064;darrensspeakeasy\)/);
-
-  const facebook = await fetchText(FACEBOOK_HREF);
-  assert.equal(facebook.status < 500, true);
-  assert.match(`${facebook.finalUrl}\n${facebook.text.slice(0, 500)}`, /darrenssocialclub/i);
 
   assert.equal(page.includes(VENUE_STREET), true);
   assert.equal(page.includes(VENUE_LOCALITY), true);
@@ -280,4 +261,4 @@ async function verifyLinks(): Promise<void> {
 await verifyStore();
 await verifyHttp();
 await verifyLinks();
-console.log(`Verified synthetic message for ${synthetic.name}. Map, directions, phone, email, and social links match the venue.`);
+console.log(`Verified synthetic message for ${synthetic.name}. Address, hours, phone, and email match the venue. Instagram stays on Social.`);
