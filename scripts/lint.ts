@@ -185,13 +185,19 @@ const eventOrder = ["THE THROWBACK", "THE REPLAY", "THE WIND DOWN"].map((name) =
 if (eventOrder.some((index) => index < 0) || eventOrder.some((index, position) => position > 0 && index < eventOrder[position - 1]!)) {
   fail("Event order must stay Friday, Saturday, Sunday");
 }
-const socialOrder = ["INSTAGRAM", "TIKTOK", "YOUTUBE"].map((name) => socialMarkup.indexOf(name));
+const socialOrder = ["INSTAGRAM", "TIKTOK", "FACEBOOK"].map((name) => socialMarkup.indexOf(name));
 if (socialOrder.some((index) => index < 0) || socialOrder.some((index, position) => position > 0 && index < socialOrder[position - 1]!)) {
-  fail("Social order must stay Instagram, TikTok, YouTube");
+  fail("Social order must stay Instagram, TikTok, Facebook");
 }
 if (socialMarkup.includes('href="#"') || eventMarkup.includes('href="#"')) fail("Placeholder hash links are still live");
-if (!socialMarkup.includes('href="https://www.instagram.com/darrensspeakeasy"')) fail("Instagram must use the venue account");
-if ((socialMarkup.match(/href="/g) ?? []).length !== 1) fail("Only the verified Instagram account may navigate");
+for (const href of [
+  "https://www.instagram.com/darrensspeakeasy",
+  "https://www.tiktok.com/@darrensspeakeasyrenton",
+  "https://www.facebook.com/darrensspeakeasy",
+]) {
+  if (!socialMarkup.includes(`href="${href}"`)) fail(`Social link missing ${href}`);
+}
+if ((socialMarkup.match(/href="/g) ?? []).length !== 3) fail("Social page must link Instagram, TikTok, and Facebook");
 if (/\$\d|\btickets?\b|iframe|live feed/i.test(`${eventMarkup}\n${eventsJs}`)) {
   fail("Events must not invent prices, ticket links, or a live feed");
 }

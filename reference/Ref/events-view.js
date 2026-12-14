@@ -31,11 +31,11 @@ export const socialLinks = [
   },
   {
     "label": "TIKTOK",
-    "href": null
+    "href": "https://www.tiktok.com/@darrensspeakeasyrenton"
   },
   {
-    "label": "YOUTUBE",
-    "href": null
+    "label": "FACEBOOK",
+    "href": "https://www.facebook.com/darrensspeakeasy"
   }
 ];
 export const catalog = { nights, dated: datedEvents, social: socialLinks };

@@ -104,10 +104,12 @@ assert.equal(liveHref("javascript:alert(1)"), null);
 assert.equal(liveHref("http://www.instagram.com/darrensspeakeasy"), null);
 assert.equal(liveHref("https://www.instagram.com/darrensspeakeasy"), "https://www.instagram.com/darrensspeakeasy");
 const socialHtml = renderSocial(catalog.social);
-assert.equal((socialHtml.match(/href="/g) ?? []).length, 1);
+assert.equal((socialHtml.match(/href="/g) ?? []).length, 3);
 assert.match(socialHtml, /href="https:\/\/www\.instagram\.com\/darrensspeakeasy"/);
-assert.equal(socialHtml.includes("TIKTOK") && socialHtml.includes('aria-disabled="true"'), true);
-assert.equal(socialHtml.includes("youtube.com") || socialHtml.includes("tiktok.com"), false);
+assert.match(socialHtml, /href="https:\/\/www\.tiktok\.com\/@darrensspeakeasyrenton"/);
+assert.match(socialHtml, /href="https:\/\/www\.facebook\.com\/darrensspeakeasy"/);
+assert.ok(socialHtml.indexOf("INSTAGRAM") < socialHtml.indexOf("TIKTOK"));
+assert.ok(socialHtml.indexOf("TIKTOK") < socialHtml.indexOf("FACEBOOK"));
 
 const html = readFileSync(resolve(siteSource, "index.html"), "utf8");
 assert.equal(html.includes("GOOD NIGHTS.<br>DEEP CUTS."), true);
@@ -135,4 +137,4 @@ const page = await profile.text();
 assert.match(page, /og:title" content="Darren(?:&#039;|')s Speakeasy \/ Renton Bar \(&#064;darrensspeakeasy\)/);
 assert.match(page, /og:url" content="https:\/\/www\.instagram\.com\/darrensspeakeasy\/?"/);
 
-console.log("Verified current, past, and empty event states. Instagram resolves to @darrensspeakeasy. TikTok, YouTube, and details stay inactive.");
+console.log("Verified current, past, and empty event states. Social links are Instagram, TikTok @darrensspeakeasyrenton, and Facebook.");

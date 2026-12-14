@@ -10,9 +10,7 @@ import { siteSource } from "./paths.ts";
  * events, so nothing here has a clock time, a price, or a details URL.
  * Renton is represented in America/Los_Angeles whenever a confirmed instant exists.
  *
- * Instagram is the account linked from the venue homepage. TikTok and YouTube
- * are still the audit labels; the venue site does not publish those accounts,
- * so they stay visible and do not navigate.
+ * Instagram, TikTok, and Facebook are the accounts the venue named for this page.
  */
 
 export const VENUE_TIME_ZONE = "America/Los_Angeles" as const;
@@ -35,7 +33,7 @@ export type DatedEvent = {
 };
 
 export type SocialLink = {
-  label: "INSTAGRAM" | "TIKTOK" | "YOUTUBE";
+  label: "INSTAGRAM" | "TIKTOK" | "FACEBOOK";
   href: string | null;
 };
 
@@ -98,8 +96,8 @@ export const datedEvents: readonly DatedEvent[] = [];
 
 export const socialLinks: readonly SocialLink[] = [
   { label: "INSTAGRAM", href: "https://www.instagram.com/darrensspeakeasy" },
-  { label: "TIKTOK", href: null },
-  { label: "YOUTUBE", href: null },
+  { label: "TIKTOK", href: "https://www.tiktok.com/@darrensspeakeasyrenton" },
+  { label: "FACEBOOK", href: "https://www.facebook.com/darrensspeakeasy" },
 ];
 
 export const catalog: Catalog = { nights, dated: datedEvents, social: socialLinks };
