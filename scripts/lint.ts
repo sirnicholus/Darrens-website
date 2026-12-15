@@ -117,6 +117,7 @@ const assets = [
   "assets/venue/bar-wall.png",
   "assets/venue/boombox-corner.jpg",
   "assets/venue/cd-wall.jpg",
+  "assets/venue/game-corner.jpg",
   "assets/venue/record-wall.jpg",
   "assets/venue/retro-tv.jpg",
   "assets/venue/venue-loop.mp4",
@@ -207,43 +208,34 @@ const galleryAt = html.indexOf('id="gallery"');
 const galleryEnd = html.indexOf('id="social"', galleryAt);
 const gallery = galleryAt < 0 || galleryEnd < 0 ? "" : html.slice(galleryAt, galleryEnd);
 if (!gallery.includes("THE ROOM<br>REMEMBERS.")) fail("Gallery heading must stay THE ROOM REMEMBERS.");
-const galleryTiles: Array<[string, string, string, string]> = [
-  ["assets/venue/record-wall.jpg", "Wall covered with classic CD artwork", "1157", "1536"],
-  ["assets/venue/retro-tv.jpg", "Wall of pop and hip-hop artist portraits", "1536", "1157"],
-  ["assets/venue/boombox-corner.jpg", "Laptop showing an earlier Darren's page titled Proof of Vibe", "1157", "1536"],
-  ["assets/venue/artist-wall.jpg", "Guests gathered at Darren's bar", "1157", "1536"],
-  ["assets/venue/album-door.jpg", "Door surrounded by album and movie covers", "1157", "1536"],
-  ["assets/venue/cd-wall.jpg", "Vintage boombox, telephone, and wall art", "1157", "1536"],
-  ["assets/venue/bar-wall.png", "Guest beside Darren's wall of record covers", "806", "1074"],
+if (gallery.includes("gallery-grid") || gallery.includes("photo-ring")) fail("Gallery must not use a static grid or the spinning ring");
+if (!gallery.includes('class="page-bg bg-games"')) fail("Gallery background must use the game corner photo");
+if (!css.includes(".bg-games{background-image:url('assets/venue/game-corner.jpg')}")) {
+  fail("Gallery background image must be the game corner photo");
+}
+if (!gallery.includes('class="polaroid-board"')) fail("Gallery photos must sit in the polaroid pile");
+const polaroids: Array<[string, string, string]> = [
+  ["assets/venue/record-wall.jpg", "Wall covered with classic CD artwork", "The wall"],
+  ["assets/venue/album-door.jpg", "Door surrounded by album and movie covers", "The door"],
+  ["assets/venue/retro-tv.jpg", "Wall of pop and hip-hop artist portraits", "Late night"],
+  ["assets/venue/artist-wall.jpg", "Guests gathered at Darren's bar", "The crew"],
+  ["assets/venue/cd-wall.jpg", "Vintage boombox, telephone, and wall art", "The corner"],
+  ["assets/venue/bar-wall.png", "Guest beside Darren's wall of record covers", "One more"],
 ];
-let tileCursor = 0;
-for (const [src, alt, width, height] of galleryTiles) {
-  const at = gallery.indexOf(`src="${src}"`, tileCursor);
-  if (at < 0) {
-    fail(`Gallery tile missing or out of order: ${src}`);
-    continue;
-  }
-  const tagStart = gallery.lastIndexOf("<img", at);
-  const tagEnd = gallery.indexOf(">", at);
-  const tag = tagStart < 0 || tagEnd < 0 ? "" : gallery.slice(tagStart, tagEnd);
-  if (!tag.includes(`alt="${alt}"`)) fail(`Gallery alt drifted for ${src}`);
-  if (!tag.includes(`width="${width}"`) || !tag.includes(`height="${height}"`)) fail(`Gallery dimensions drifted for ${src}`);
-  if (!tag.includes('loading="lazy"')) fail(`Off-screen gallery photo should lazy-load: ${src}`);
-  tileCursor = at + src.length;
+for (const [src, alt, caption] of polaroids) {
+  if (!gallery.includes(`src="${src}"`)) fail(`Polaroid pile is missing ${src}`);
+  if (!gallery.includes(`alt="${alt}"`)) fail(`Polaroid alt drifted for ${src}`);
+  if (!gallery.includes(`>${caption}</span>`)) fail(`Polaroid caption drifted for ${src}`);
 }
-const gallerySrcs = [...gallery.matchAll(/src="([^"]+)"/g)].map((match) => match[1]);
-if (gallerySrcs.length !== galleryTiles.length || gallerySrcs.some((src, index) => src !== galleryTiles[index]?.[0])) {
-  fail("Gallery must keep the seven approved venue photos in source order");
+if ((gallery.match(/class="polaroid(?: |")/g) ?? []).length !== polaroids.length) {
+  fail("Polaroid pile must keep one print per photo");
 }
-if ((gallery.match(/<button\b/g) ?? []).length !== 7) fail("Gallery must keep seven tiles");
-if (!css.includes("object-fit:cover") || !css.includes(".gallery-grid img{width:100%;height:100%;object-fit:cover")) {
-  fail("Gallery crops must stay object-fit cover");
+if (/spinwheel|sebneil|NextWork|Sébastien|dreamstime/i.test(gallery)) fail("Reference screenshots must stay out of the gallery");
+if (js.includes("startPhotoRing") || css.includes("transform-style: preserve-3d")) {
+  fail("The spinning photo ring must stay removed");
 }
-if (!html.includes('id="gallery-lightbox"') || !html.includes('aria-label="Close image"')) {
-  fail("Gallery viewer must keep a close button");
-}
-if (!js.includes("target===lightbox") || !js.includes("closeLightbox") || !js.includes("Escape")) {
-  fail("Gallery viewer must close from the backdrop and Escape");
+if (!css.includes(".polaroid-sheet") || !js.includes("querySelectorAll('.polaroid')")) {
+  fail("Polaroids must open in the gallery viewer");
 }
 
 const contactAt = html.indexOf('id="contact"');
