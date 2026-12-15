@@ -100,6 +100,13 @@ export const socialLinks: readonly SocialLink[] = [
   { label: "FACEBOOK", href: "https://www.facebook.com/darrensspeakeasy" },
 ];
 
+/** Full-page background for Events. Decorative, so the page image uses an empty alt. */
+export const eventsBackground = {
+  src: "assets/venue/pool-table.jpg",
+  width: 771,
+  height: 1024,
+} as const;
+
 export const catalog: Catalog = { nights, dated: datedEvents, social: socialLinks };
 
 type PaintNode = {

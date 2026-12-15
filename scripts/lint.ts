@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { renderContactDetails } from "./contact-content.ts";
-import { browserSource, catalog, eventsViewPath, partitionEvents, renderEvents, renderSocial } from "./events-content.ts";
+import { browserSource, catalog, eventsBackground, eventsViewPath, partitionEvents, renderEvents, renderSocial } from "./events-content.ts";
 import {
   COOK_ORDER_NOTE,
   COOK_PAGE_LABEL,
@@ -119,6 +119,7 @@ const assets = [
   "assets/venue/cd-wall.jpg",
   "assets/venue/darrens-vhs-deck.png",
   "assets/venue/game-corner.jpg",
+  "assets/venue/pool-table.jpg",
   "assets/venue/record-wall.jpg",
   "assets/venue/retro-tv.jpg",
   "assets/venue/venue-loop.mp4",
@@ -162,8 +163,12 @@ if (eventsSyntax.status !== 0) fail(eventsSyntax.stderr || "events-view.js faile
 
 if (!html.includes("GOOD NIGHTS.<br>DEEP CUTS.")) fail('Events heading must stay GOOD NIGHTS. / DEEP CUTS.');
 if (!html.includes("STAY IN<br>THE LOOP.")) fail('Social heading must stay STAY IN / THE LOOP.');
-if (!html.includes('class="page-bg bg-artist"') || !html.includes('class="page-bg bg-tv"')) {
-  fail("Events and Social must keep the artist-wall and television backgrounds");
+if (!html.includes('class="page-bg bg-tv"')) fail("Social must keep the television background");
+const eventsPage = html.slice(html.indexOf('id="events"'), html.indexOf('id="gallery"'));
+const eventsBg = `<img src="${eventsBackground.src}" alt="" width="${eventsBackground.width}" height="${eventsBackground.height}">`;
+if (!eventsPage.includes(eventsBg)) fail("Events background must be the pool table photo from events-content.ts");
+if (eventsPage.includes("bg-artist") || eventsPage.includes("artist-wall.jpg")) {
+  fail("Events background must not use the artist wall");
 }
 
 function innerUntil(marker: string, from: number, closer: string): string {

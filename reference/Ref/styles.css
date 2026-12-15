@@ -25,6 +25,7 @@ a.text-link, a.text-link:visited { display: inline-block; color: #fff; padding: 
 a.scroll-cue, a.scroll-cue:visited { color: #bdc7d0; padding: 1px 6px; text-align: center; }
 @media (min-width: 801px) { a.scroll-cue { display: inline-block; } }
 .page-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+#events .page-bg img { object-position: center 68%; }
 #about .bg-record { background-image: none; }
 #reservation-form .form-status { display: block; margin: 0 0 14px; color: var(--ice); font: 14px/1.45 'DM Sans', sans-serif; letter-spacing: 0; text-align: center; }
 #reservation-form .form-status:empty { display: none; }
