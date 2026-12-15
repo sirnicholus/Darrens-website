@@ -117,6 +117,7 @@ const assets = [
   "assets/venue/bar-wall.png",
   "assets/venue/boombox-corner.jpg",
   "assets/venue/cd-wall.jpg",
+  "assets/venue/darrens-vhs-deck.png",
   "assets/venue/game-corner.jpg",
   "assets/venue/record-wall.jpg",
   "assets/venue/retro-tv.jpg",
@@ -213,30 +214,48 @@ if (!gallery.includes('class="page-bg bg-games"')) fail("Gallery background must
 if (!css.includes(".bg-games{background-image:url('assets/venue/game-corner.jpg')}")) {
   fail("Gallery background image must be the game corner photo");
 }
-if (!gallery.includes('class="polaroid-board"')) fail("Gallery photos must sit in the polaroid pile");
-const polaroids: Array<[string, string, string]> = [
-  ["assets/venue/record-wall.jpg", "Wall covered with classic CD artwork", "The wall"],
-  ["assets/venue/album-door.jpg", "Door surrounded by album and movie covers", "The door"],
-  ["assets/venue/retro-tv.jpg", "Wall of pop and hip-hop artist portraits", "Late night"],
-  ["assets/venue/artist-wall.jpg", "Guests gathered at Darren's bar", "The crew"],
-  ["assets/venue/cd-wall.jpg", "Vintage boombox, telephone, and wall art", "The corner"],
-  ["assets/venue/bar-wall.png", "Guest beside Darren's wall of record covers", "One more"],
+if (!gallery.includes('id="memory-wall"')) fail("Gallery must keep the two photo stacks and the footage deck");
+if ((gallery.match(/class="photo-stack"/g) ?? []).length !== 2) fail("The wall must show exactly two photo stacks");
+if ((gallery.match(/class="polaroid laser/g) ?? []).length !== 2) fail("Only the two category covers get a neon laser");
+const stackViewAt = gallery.indexOf('class="stack-view"');
+const stackView = stackViewAt < 0 ? "" : gallery.slice(stackViewAt);
+if (stackView.includes("laser")) fail("Opened category prints must not carry the neon laser");
+const categories: Array<[string, string, Array<[string, string, string]>]> = [
+  ["venue", "The venue", [
+    ["assets/venue/record-wall.jpg", "Wall covered with classic CD artwork", "The wall"],
+    ["assets/venue/album-door.jpg", "Door surrounded by album and movie covers", "The door"],
+    ["assets/venue/retro-tv.jpg", "Wall of pop and hip-hop artist portraits", "Late night"],
+    ["assets/venue/cd-wall.jpg", "Vintage boombox, telephone, and wall art", "The corner"],
+  ]],
+  ["party", "The party", [
+    ["assets/venue/artist-wall.jpg", "Guests gathered at Darren's bar", "The crew"],
+    ["assets/venue/bar-wall.png", "Guest beside Darren's wall of record covers", "One more"],
+  ]],
 ];
-for (const [src, alt, caption] of polaroids) {
-  if (!gallery.includes(`src="${src}"`)) fail(`Polaroid pile is missing ${src}`);
-  if (!gallery.includes(`alt="${alt}"`)) fail(`Polaroid alt drifted for ${src}`);
-  if (!gallery.includes(`>${caption}</span>`)) fail(`Polaroid caption drifted for ${src}`);
+for (const [name, label, prints] of categories) {
+  if (!gallery.includes(`data-stack="${name}"`)) fail(`Missing the ${label} stack`);
+  if (!gallery.includes(`>${label}</span>`)) fail(`Category cover must read ${label}`);
+  for (const [src, alt, caption] of prints) {
+    if (!stackView.includes(`src="${src}"`)) fail(`${label} is missing ${src}`);
+    if (!stackView.includes(`alt="${alt}"`)) fail(`${label} alt drifted for ${src}`);
+    if (!stackView.includes(`>${caption}</span>`)) fail(`${label} caption drifted for ${src}`);
+  }
 }
-if ((gallery.match(/class="polaroid(?: |")/g) ?? []).length !== polaroids.length) {
-  fail("Polaroid pile must keep one print per photo");
+if (!gallery.includes('id="footage-vcr"') || !gallery.includes(">THE FOOTAGE</span>")) {
+  fail("Footage must live in the VCR deck");
 }
+if (!gallery.includes('src="assets/venue/darrens-vhs-deck.png"')) {
+  fail("The footage deck must use the rendered VHS");
+}
+if (!gallery.includes('data-src="assets/venue/venue-loop.mp4"')) fail("The footage deck needs the venue tape");
 if (/spinwheel|sebneil|NextWork|Sébastien|dreamstime/i.test(gallery)) fail("Reference screenshots must stay out of the gallery");
 if (js.includes("startPhotoRing") || css.includes("transform-style: preserve-3d")) {
   fail("The spinning photo ring must stay removed");
 }
-if (!css.includes(".polaroid-sheet") || !js.includes("querySelectorAll('.polaroid')")) {
-  fail("Polaroids must open in the gallery viewer");
+if (!css.includes(".polaroid.laser .polaroid-sheet::after") || !js.includes("querySelectorAll('.stack-prints .polaroid')")) {
+  fail("Lasers stay on the category covers, and opened prints use the viewer");
 }
+if (!js.includes("setMemoryView") || !css.includes(".vcr-body")) fail("The VCR must open the footage");
 
 const contactAt = html.indexOf('id="contact"');
 const contactOpen = contactAt < 0 ? -1 : html.lastIndexOf("<section", contactAt);
