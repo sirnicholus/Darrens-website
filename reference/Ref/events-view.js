@@ -2,25 +2,28 @@
 export const VENUE_TIME_ZONE = "America/Los_Angeles";
 export const nights = [
   {
-    "id": "throwback",
+    "id": "Hey Ma",
+    "label": "THURS",
+    "date": "DEC. 17TH",
+    "kicker": "LADIES NIGHT",
+    "title": "Drink Specials, 2000s Hip Hop + RnB",
+    "summary": "This one goes out to the ladies"
+  },
+  {
+    "id": "Pull Up",
     "label": "FRI",
-    "kicker": "THE THROWBACK",
-    "title": "90s R&B NIGHT",
-    "summary": "Slow jams, remixes, and dance-floor essentials."
+    "date": "DEC. 18TH",
+    "kicker": "THE PULL UP",
+    "title": "2000s Hip Hop + RnB, Late nights.",
+    "summary": "Come have fun with us."
   },
   {
-    "id": "replay",
+    "id": "Pull up",
     "label": "SAT",
-    "kicker": "THE REPLAY",
-    "title": "2000s POP + HIP-HOP",
-    "summary": "The songs you still know every word to."
-  },
-  {
-    "id": "wind-down",
-    "label": "SUN",
-    "kicker": "THE WIND DOWN",
-    "title": "VINYL & VIBES",
-    "summary": "Easy grooves for the final night of the weekend."
+    "date": "DEC. 19TH",
+    "kicker": "THE PULL UP",
+    "title": "2000s Hip Hop + RnB, Late nights.",
+    "summary": "Come have fun with us."
   }
 ];
 export const datedEvents = [];
@@ -81,6 +84,7 @@ function partitionEvents(source         , now      )            {
   const current                  = source.nights.map((night) => ({
     id: night.id,
     label: night.label,
+    date: night.date,
     kicker: night.kicker,
     title: night.title,
     summary: night.summary,
@@ -97,6 +101,7 @@ function partitionEvents(source         , now      )            {
     const item                = {
       id: event.id,
       label: when.weekday,
+      date: null,
       kicker: event.kicker,
       title: event.title,
       summary: event.summary,
@@ -113,9 +118,10 @@ function partitionEvents(source         , now      )            {
 function articleHtml(event               )         {
   const past = event.state === "past" ? ' class="is-past"' : "";
   const datetime = event.startsAt ? ` datetime="${escapeHtml(event.startsAt)}"` : "";
-  const label = event.when ? event.when.weekday : event.label;
+  const day = event.when ? event.when.weekday : event.label;
+  const date = event.date ? `<br>${escapeHtml(event.date)}` : "";
   const summary = event.when ? `${event.summary} ${event.when.dateLabel}, ${event.when.clock}.` : event.summary;
-  return `<article${past}><time${datetime}>${escapeHtml(label)}</time><div><span>${escapeHtml(event.kicker)}</span><h2>${escapeHtml(event.title)}</h2><p>${escapeHtml(summary)}</p></div><button type="button" disabled>DETAILS →</button></article>`;
+  return `<article${past}><time${datetime}>${escapeHtml(day)}${date}</time><div><span>${escapeHtml(event.kicker)}</span><h2>${escapeHtml(event.title)}</h2><p>${escapeHtml(summary)}</p></div><button type="button" disabled>DETAILS →</button></article>`;
 }
 function renderEvents(partition           )         {
   if (partition.view === "empty") return '<p class="event-empty">NO NIGHTS ARE POSTED.</p>';

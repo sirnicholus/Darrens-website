@@ -5,9 +5,9 @@ import { siteSource } from "./paths.ts";
 /**
  * Local events and social content for Darren's Speakeasy.
  *
- * The three nights are the v10 audit lineup, in that order. The venue's own
- * events page (https://darrensspeakeasyrenton.com/events/) publishes no dated
- * events, so nothing here has a clock time, a price, or a details URL.
+ * The schedule is the current run the venue named: Thursday Ladies Night,
+ * then Friday and Saturday Pull Up. Dates print under the weekday. Nothing
+ * here has a clock time, a price, or a details URL.
  * Renton is represented in America/Los_Angeles whenever a confirmed instant exists.
  *
  * Instagram, TikTok, and Facebook are the accounts the venue named for this page.
@@ -17,7 +17,8 @@ export const VENUE_TIME_ZONE = "America/Los_Angeles" as const;
 
 export type Night = {
   id: string;
-  label: "FRI" | "SAT" | "SUN";
+  label: string;
+  date: string;
   kicker: string;
   title: string;
   summary: string;
@@ -52,6 +53,7 @@ export type VenueWhen = {
 export type RenderedEvent = {
   id: string;
   label: string;
+  date: string | null;
   kicker: string;
   title: string;
   summary: string;
@@ -70,25 +72,28 @@ export type Partition = {
 
 export const nights: readonly Night[] = [
   {
-    id: "throwback",
+    id: "Hey Ma",
+    label: "THURS",
+    date: "DEC. 17TH",
+    kicker: "LADIES NIGHT",
+    title: "Drink Specials, 2000s Hip Hop + RnB",
+    summary: "This one goes out to the ladies",
+  },
+  {
+    id: "Pull Up",
     label: "FRI",
-    kicker: "THE THROWBACK",
-    title: "90s R&B NIGHT",
-    summary: "Slow jams, remixes, and dance-floor essentials.",
+    date: "DEC. 18TH",
+    kicker: "THE PULL UP",
+    title: "2000s Hip Hop + RnB, Late nights.",
+    summary: "Come have fun with us.",
   },
   {
-    id: "replay",
+    id: "Pull up",
     label: "SAT",
-    kicker: "THE REPLAY",
-    title: "2000s POP + HIP-HOP",
-    summary: "The songs you still know every word to.",
-  },
-  {
-    id: "wind-down",
-    label: "SUN",
-    kicker: "THE WIND DOWN",
-    title: "VINYL & VIBES",
-    summary: "Easy grooves for the final night of the weekend.",
+    date: "DEC. 19TH",
+    kicker: "THE PULL UP",
+    title: "2000s Hip Hop + RnB, Late nights.",
+    summary: "Come have fun with us.",
   },
 ];
 
@@ -163,6 +168,7 @@ export function partitionEvents(source: Catalog, now: Date): Partition {
   const current: RenderedEvent[] = source.nights.map((night) => ({
     id: night.id,
     label: night.label,
+    date: night.date,
     kicker: night.kicker,
     title: night.title,
     summary: night.summary,
@@ -179,6 +185,7 @@ export function partitionEvents(source: Catalog, now: Date): Partition {
     const item: RenderedEvent = {
       id: event.id,
       label: when.weekday,
+      date: null,
       kicker: event.kicker,
       title: event.title,
       summary: event.summary,
@@ -196,9 +203,10 @@ export function partitionEvents(source: Catalog, now: Date): Partition {
 function articleHtml(event: RenderedEvent): string {
   const past = event.state === "past" ? ' class="is-past"' : "";
   const datetime = event.startsAt ? ` datetime="${escapeHtml(event.startsAt)}"` : "";
-  const label = event.when ? event.when.weekday : event.label;
+  const day = event.when ? event.when.weekday : event.label;
+  const date = event.date ? `<br>${escapeHtml(event.date)}` : "";
   const summary = event.when ? `${event.summary} ${event.when.dateLabel}, ${event.when.clock}.` : event.summary;
-  return `<article${past}><time${datetime}>${escapeHtml(label)}</time><div><span>${escapeHtml(event.kicker)}</span><h2>${escapeHtml(event.title)}</h2><p>${escapeHtml(summary)}</p></div><button type="button" disabled>DETAILS →</button></article>`;
+  return `<article${past}><time${datetime}>${escapeHtml(day)}${date}</time><div><span>${escapeHtml(event.kicker)}</span><h2>${escapeHtml(event.title)}</h2><p>${escapeHtml(summary)}</p></div><button type="button" disabled>DETAILS →</button></article>`;
 }
 
 export function renderEvents(partition: Partition): string {

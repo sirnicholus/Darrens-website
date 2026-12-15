@@ -75,11 +75,15 @@ const lineup = partitionEvents(catalog, new Date("2026-12-10T18:00:00.000Z"));
 assert.equal(lineup.view, "current");
 assert.deepEqual(
   lineup.current.map((event) => event.label),
-  ["FRI", "SAT", "SUN"],
+  ["THURS", "FRI", "SAT"],
+);
+assert.deepEqual(
+  lineup.current.map((event) => event.date),
+  ["DEC. 17TH", "DEC. 18TH", "DEC. 19TH"],
 );
 assert.deepEqual(
   lineup.current.map((event) => event.kicker),
-  ["THE THROWBACK", "THE REPLAY", "THE WIND DOWN"],
+  ["LADIES NIGHT", "THE PULL UP", "THE PULL UP"],
 );
 assert.equal(lineup.past.length, 0);
 assert.equal(lineup.current.every((event) => event.when === null), true);
@@ -97,8 +101,8 @@ assert.equal(mixed.view, "current");
 assert.equal(mixed.current.length, 3);
 assert.equal(mixed.past.length, 1);
 const mixedHtml = renderEvents(mixed);
-assert.ok(mixedHtml.indexOf("THE THROWBACK") < mixedHtml.indexOf("THE REPLAY"));
-assert.ok(mixedHtml.indexOf("THE WIND DOWN") < mixedHtml.indexOf("is-past"));
+assert.ok(mixedHtml.indexOf("LADIES NIGHT") < mixedHtml.indexOf("THE PULL UP"));
+assert.ok(mixedHtml.indexOf("DEC. 19TH") < mixedHtml.indexOf("is-past"));
 
 assert.equal(liveHref("javascript:alert(1)"), null);
 assert.equal(liveHref("http://www.instagram.com/darrensspeakeasy"), null);

@@ -188,9 +188,9 @@ const renderedSocial = renderSocial(catalog.social);
 if (eventMarkup !== renderedEvents) fail("Events list drifted from the typed lineup");
 if (socialMarkup !== renderedSocial) fail("Social links drifted from the typed accounts");
 
-const eventOrder = ["THE THROWBACK", "THE REPLAY", "THE WIND DOWN"].map((name) => eventMarkup.indexOf(name));
+const eventOrder = ["LADIES NIGHT", "DEC. 18TH", "DEC. 19TH"].map((name) => eventMarkup.indexOf(name));
 if (eventOrder.some((index) => index < 0) || eventOrder.some((index, position) => position > 0 && index < eventOrder[position - 1]!)) {
-  fail("Event order must stay Friday, Saturday, Sunday");
+  fail("Event order must stay Thursday, Friday, Saturday");
 }
 const socialOrder = ["INSTAGRAM", "TIKTOK", "FACEBOOK"].map((name) => socialMarkup.indexOf(name));
 if (socialOrder.some((index) => index < 0) || socialOrder.some((index, position) => position > 0 && index < socialOrder[position - 1]!)) {
