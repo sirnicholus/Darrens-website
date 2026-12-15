@@ -54,7 +54,7 @@ assert.equal(upcoming.view, "current");
 const ended = partitionEvents(catalogWith([fridayNight]), new Date("2026-12-12T07:00:00.000Z"));
 assert.equal(ended.view, "past");
 assert.equal(ended.current.length, 0);
-assert.match(renderEvents(ended), /class="is-past"/);
+assert.match(renderEvents(ended), /is-past/);
 assert.match(renderEvents(ended), /<time datetime="2026-12-12T03:30:00.000Z">FRI<\/time>/);
 
 const empty = partitionEvents(catalogWith([]), new Date("2026-12-10T18:00:00.000Z"));
@@ -91,7 +91,13 @@ const lineupHtml = renderEvents(lineup);
 assert.equal(lineupHtml.includes("PM"), false);
 assert.equal(lineupHtml.includes("$"), false);
 assert.equal(lineupHtml.includes("href"), false);
-assert.equal((lineupHtml.match(/disabled/g) ?? []).length, 3);
+assert.equal((lineupHtml.match(/disabled/g) ?? []).length, 1);
+assert.equal((lineupHtml.match(/data-guide-month="/g) ?? []).length, 12);
+assert.match(lineupHtml, /data-guide-month="12" aria-selected="true"/);
+assert.match(lineupHtml, /data-guide-event="Hey Ma" aria-selected="true"/);
+assert.equal((lineupHtml.match(/data-guide-event="Hey Ma"/g) ?? []).length, 2);
+assert.match(lineupHtml, /class="wega-track"/);
+assert.equal(lineupHtml.includes("PREVUE"), false);
 
 const mixed = partitionEvents(
   { ...catalog, dated: [fridayNight] },

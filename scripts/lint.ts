@@ -117,6 +117,7 @@ const assets = [
   "assets/venue/bar-wall.png",
   "assets/venue/boombox-corner.jpg",
   "assets/venue/cd-wall.jpg",
+  "assets/venue/crt-set.png",
   "assets/venue/darrens-vhs-deck.png",
   "assets/venue/game-corner.jpg",
   "assets/venue/pool-table.jpg",

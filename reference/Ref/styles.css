@@ -31,6 +31,39 @@ a.scroll-cue, a.scroll-cue:visited { color: #bdc7d0; padding: 1px 6px; text-alig
 @media (max-width: 800px) {
   .event-list article { grid-template-columns: 132px 1fr; }
 }
+.event-list .wega { max-width: 680px; margin-left: auto; }
+.event-list .wega-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.event-list .wega-year { margin: 0; color: #fff; font: 22px/1 'Anton'; letter-spacing: .14em; }
+.event-list .wega-months { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.event-list .wega-months::-webkit-scrollbar { display: none; }
+.event-list .wega-month, .event-list .wega-step { flex: 0 0 auto; min-width: 40px; height: 28px; padding: 0 8px; border: 1px solid #89d3ff52; background: transparent; color: #d7ecff; font: 11px/1 'DM Mono'; letter-spacing: .08em; cursor: pointer; }
+.event-list .wega-step { min-width: 30px; }
+.event-list .wega-step:disabled { opacity: .35; cursor: default; }
+.event-list .wega-month.is-current { background: var(--blue); border-color: var(--blue); color: #fff; }
+.event-list .wega-set { position: relative; width: 100%; max-width: 540px; margin-left: auto; filter: drop-shadow(0 18px 24px #000a); }
+.event-list .wega-photo { display: block; width: 100%; height: auto; }
+.event-list .wega-bezel { position: absolute; left: 19.2%; top: 16.4%; width: 61.5%; height: 46.1%; overflow: hidden; border-radius: 26px; background: #05070b; }
+.event-list .wega-screen { position: relative; overflow: hidden; height: 100%; background: #05070b; }
+.event-list .wega-track { display: flex; flex-direction: column; width: 100%; animation: wega-roll 11s linear infinite; }
+.event-list .wega-screen:hover .wega-track, .event-list .wega-screen:focus-within .wega-track { animation-play-state: paused; }
+.event-list .wega-card { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 108px; margin: 6px 8px; padding: 12px 14px; border: 0; background: #10161d; color: #f5f3eb; text-align: left; cursor: pointer; font-weight: 400; }
+.event-list .wega-card time { font: 16px/1 'Anton'; color: var(--blue); }
+.event-list .wega-card span { font: 10px/1 'DM Mono'; letter-spacing: .16em; color: var(--ice); }
+.event-list .wega-card strong { font: 22px/1.05 'Anton'; font-weight: 400; }
+.event-list .wega-card.is-selected { box-shadow: inset 3px 0 0 var(--blue); }
+.event-list .wega-card.is-past { color: #8b97a1; }
+.event-list .wega-empty { margin: 0; padding: 64px 16px; color: #d7ecff; text-align: center; font: 18px/1 'Anton'; letter-spacing: .06em; }
+.event-list .wega-glass { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(160deg, #ffffff18, transparent 34%, transparent 70%, #0004); }
+.event-list .wega-info { margin-top: 16px; padding: 4px 2px 0; }
+.event-list .wega-info .wega-kicker { margin: 0 0 4px; color: var(--ice); font: 10px/1 'DM Mono'; letter-spacing: .18em; }
+.event-list .wega-info h2 { margin: 0 0 6px; color: #fff; font: 28px/1.05 'Anton'; letter-spacing: 0; text-transform: none; text-shadow: none; }
+.event-list .wega-info .wega-when { margin: 0 0 6px; color: var(--blue); font: 15px/1 'Anton'; }
+.event-list .wega-info p { margin: 0; color: #f5f3eb; font: 15px/1.45 'DM Sans'; }
+@keyframes wega-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@media (max-width: 800px) {
+  .event-list .wega { max-width: none; }
+  .event-list .wega-card strong, .event-list .wega-info h2 { font-size: 20px; }
+}
 #about .bg-record { background-image: none; }
 #reservation-form .form-status { display: block; margin: 0 0 14px; color: var(--ice); font: 14px/1.45 'DM Sans', sans-serif; letter-spacing: 0; text-align: center; }
 #reservation-form .form-status:empty { display: none; }
