@@ -96,7 +96,8 @@ assert.equal((lineupHtml.match(/data-guide-month="/g) ?? []).length, 12);
 assert.match(lineupHtml, /data-guide-month="12" aria-selected="true"/);
 assert.match(lineupHtml, /data-guide-event="Hey Ma" aria-selected="true"/);
 assert.equal((lineupHtml.match(/data-guide-event="Hey Ma"/g) ?? []).length, 2);
-assert.match(lineupHtml, /class="wega-track"/);
+assert.match(lineupHtml, /class="prevue-track"/);
+assert.match(lineupHtml, /class="prevue-name">PULL UP<\/p><p class="prevue-year">2026/);
 assert.equal(lineupHtml.includes("PREVUE"), false);
 
 const mixed = partitionEvents(

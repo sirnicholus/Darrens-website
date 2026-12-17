@@ -31,38 +31,40 @@ a.scroll-cue, a.scroll-cue:visited { color: #bdc7d0; padding: 1px 6px; text-alig
 @media (max-width: 800px) {
   .event-list article { grid-template-columns: 132px 1fr; }
 }
-.event-list .wega { max-width: 680px; margin-left: auto; }
-.event-list .wega-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.event-list .wega-year { margin: 0; color: #fff; font: 22px/1 'Anton'; letter-spacing: .14em; }
-.event-list .wega-months { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.event-list .wega-months::-webkit-scrollbar { display: none; }
-.event-list .wega-month, .event-list .wega-step { flex: 0 0 auto; min-width: 40px; height: 28px; padding: 0 8px; border: 1px solid #89d3ff52; background: transparent; color: #d7ecff; font: 11px/1 'DM Mono'; letter-spacing: .08em; cursor: pointer; }
-.event-list .wega-step { min-width: 30px; }
-.event-list .wega-step:disabled { opacity: .35; cursor: default; }
-.event-list .wega-month.is-current { background: var(--blue); border-color: var(--blue); color: #fff; }
-.event-list .wega-set { position: relative; width: 100%; max-width: 540px; margin-left: auto; filter: drop-shadow(0 18px 24px #000a); }
-.event-list .wega-photo { display: block; width: 100%; height: auto; }
-.event-list .wega-bezel { position: absolute; left: 19.2%; top: 16.4%; width: 61.5%; height: 46.1%; overflow: hidden; border-radius: 26px; background: #05070b; }
-.event-list .wega-screen { position: relative; overflow: hidden; height: 100%; background: #05070b; }
-.event-list .wega-track { display: flex; flex-direction: column; width: 100%; animation: wega-roll 11s linear infinite; }
-.event-list .wega-screen:hover .wega-track, .event-list .wega-screen:focus-within .wega-track { animation-play-state: paused; }
-.event-list .wega-card { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 108px; margin: 6px 8px; padding: 12px 14px; border: 0; background: #10161d; color: #f5f3eb; text-align: left; cursor: pointer; font-weight: 400; }
-.event-list .wega-card time { font: 16px/1 'Anton'; color: var(--blue); }
-.event-list .wega-card span { font: 10px/1 'DM Mono'; letter-spacing: .16em; color: var(--ice); }
-.event-list .wega-card strong { font: 22px/1.05 'Anton'; font-weight: 400; }
-.event-list .wega-card.is-selected { box-shadow: inset 3px 0 0 var(--blue); }
-.event-list .wega-card.is-past { color: #8b97a1; }
-.event-list .wega-empty { margin: 0; padding: 64px 16px; color: #d7ecff; text-align: center; font: 18px/1 'Anton'; letter-spacing: .06em; }
-.event-list .wega-glass { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(160deg, #ffffff18, transparent 34%, transparent 70%, #0004); }
-.event-list .wega-info { margin-top: 16px; padding: 4px 2px 0; }
-.event-list .wega-info .wega-kicker { margin: 0 0 4px; color: var(--ice); font: 10px/1 'DM Mono'; letter-spacing: .18em; }
-.event-list .wega-info h2 { margin: 0 0 6px; color: #fff; font: 28px/1.05 'Anton'; letter-spacing: 0; text-transform: none; text-shadow: none; }
-.event-list .wega-info .wega-when { margin: 0 0 6px; color: var(--blue); font: 15px/1 'Anton'; }
-.event-list .wega-info p { margin: 0; color: #f5f3eb; font: 15px/1.45 'DM Sans'; }
-@keyframes wega-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.event-list .prevue { max-width: 640px; margin-left: auto; background: #020814; border: 2px solid #168cff; box-shadow: 0 0 0 4px #010308, 0 0 28px #168cff2e; position: relative; }
+.event-list .prevue-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: linear-gradient(90deg, #0a3f93, #1568d6 55%, #0a3f93); }
+.event-list .prevue-name, .event-list .prevue-year { margin: 0; color: #fff; font: 22px/1 'Anton'; letter-spacing: .18em; }
+.event-list .prevue-months { display: flex; gap: 4px; overflow-x: auto; padding: 7px; background: #03101c; scrollbar-width: none; }
+.event-list .prevue-months::-webkit-scrollbar { display: none; }
+.event-list .prevue-month, .event-list .prevue-step { flex: 0 0 auto; min-width: 42px; height: 28px; padding: 0 8px; border: 1px solid #1a4f86; background: #071525; color: #b9dcff; font: 11px/1 'DM Mono'; letter-spacing: .08em; cursor: pointer; }
+.event-list .prevue-step { min-width: 32px; color: #fff; font-size: 13px; }
+.event-list .prevue-step:disabled { opacity: .35; cursor: default; }
+.event-list .prevue-month.is-current { background: #f3f7fb; color: #071018; border-color: #f3f7fb; }
+.event-list .prevue-ruler { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 6px 12px; background: #0a326e; }
+.event-list .prevue-ruler span { color: #d5ebff; font: 10px/1 'DM Mono'; letter-spacing: .18em; }
+.event-list .prevue-list { position: relative; overflow: hidden; height: 176px; background: #061422; }
+.event-list .prevue-track { display: flex; flex-direction: column; width: 100%; animation: prevue-roll 11s linear infinite; }
+.event-list .prevue-list:hover .prevue-track, .event-list .prevue-list:focus-within .prevue-track { animation-play-state: paused; }
+.event-list .prevue-tab { display: grid; grid-template-columns: 92px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; width: 100%; min-height: 58px; padding: 8px 12px; border: 0; border-bottom: 1px solid #14365f; background: transparent; color: #f5f3eb; text-align: left; cursor: pointer; font-weight: 400; }
+.event-list .prevue-tab time { grid-row: 1 / span 2; font: 15px/1 'Anton'; color: var(--blue); white-space: nowrap; }
+.event-list .prevue-tab span { font: 10px/1 'DM Mono'; letter-spacing: .16em; color: var(--ice); }
+.event-list .prevue-tab strong { font: 18px/1.05 'Anton'; font-weight: 400; }
+.event-list .prevue-tab.is-selected { background: #f4f8fc; color: #07131c; box-shadow: inset 4px 0 0 #168cff; }
+.event-list .prevue-tab.is-selected time { color: #0a5cab; }
+.event-list .prevue-tab.is-selected span { color: #0a4f93; }
+.event-list .prevue-tab.is-past { color: #8b97a1; }
+.event-list .prevue-empty { margin: 0; padding: 18px 12px; color: #d5ebff; font: 16px/1 'Anton'; letter-spacing: .06em; }
+.event-list .prevue-info { padding: 12px 14px 14px; background: #0b3f86; border-top: 3px solid #9ee8ff; }
+.event-list .prevue-info .prevue-kicker { margin: 0 0 4px; color: #9ee8ff; font: 10px/1 'DM Mono'; letter-spacing: .18em; }
+.event-list .prevue-info h2 { margin: 0 0 6px; color: #fff; font: 26px/1.05 'Anton'; letter-spacing: 0; text-transform: none; text-shadow: none; }
+.event-list .prevue-info .prevue-when { margin: 0 0 6px; color: #d7ecff; font: 14px/1 'Anton'; letter-spacing: .04em; }
+.event-list .prevue-info p { margin: 0; color: #f5f3eb; font: 14px/1.45 'DM Sans'; }
+@keyframes prevue-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (max-width: 800px) {
-  .event-list .wega { max-width: none; }
-  .event-list .wega-card strong, .event-list .wega-info h2 { font-size: 20px; }
+  .event-list .prevue { max-width: none; }
+  .event-list .prevue-tab, .event-list .prevue-ruler { grid-template-columns: 84px 1fr; }
+  .event-list .prevue-tab strong { font-size: 16px; }
+  .event-list .prevue-info h2 { font-size: 22px; }
 }
 #about .bg-record { background-image: none; }
 #reservation-form .form-status { display: block; margin: 0 0 14px; color: var(--ice); font: 14px/1.45 'DM Sans', sans-serif; letter-spacing: 0; text-align: center; }

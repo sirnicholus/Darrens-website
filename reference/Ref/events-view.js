@@ -151,23 +151,23 @@ function tabHtml(event               , selected         , clone         )       
   const date = event.date ? `<br>${escapeHtml(event.date)}` : "";
   const pressed = !clone && selected ? "true" : "false";
   const hidden = clone ? ' tabindex="-1" aria-hidden="true"' : "";
-  return `<button type="button" class="wega-card${current}${past}" data-guide-event="${escapeHtml(event.id)}" aria-selected="${pressed}"${hidden}><time${datetime}>${escapeHtml(day)}${date}</time><span>${escapeHtml(event.kicker)}</span><strong>${escapeHtml(event.title)}</strong></button>`;
+  return `<button type="button" class="prevue-tab${current}${past}" data-guide-event="${escapeHtml(event.id)}" aria-selected="${pressed}"${hidden}><time${datetime}>${escapeHtml(day)}${date}</time><span>${escapeHtml(event.kicker)}</span><strong>${escapeHtml(event.title)}</strong></button>`;
 }
 function infoHtml(event                           , month        )         {
   if (!event) {
-    return `<div class="wega-info" aria-live="polite"><p class="wega-kicker">${GUIDE_YEAR}</p><h2>${monthName(month)}</h2><p>NO LISTINGS THIS MONTH.</p></div>`;
+    return `<div class="prevue-info" aria-live="polite"><p class="prevue-kicker">${GUIDE_YEAR}</p><h2>${monthName(month)}</h2><p>NO LISTINGS THIS MONTH.</p></div>`;
   }
   const when = event.date ? `${event.label}, ${event.date}` : event.label;
   const copy = postedCopy(event);
   const body = copy ? `<p>${escapeHtml(copy)}</p>` : "<p>NO FURTHER DETAILS POSTED.</p>";
-  return `<div class="wega-info" aria-live="polite"><p class="wega-kicker">${escapeHtml(event.kicker)}</p><h2>${escapeHtml(event.title)}</h2><p class="wega-when">${escapeHtml(when)}</p>${body}</div>`;
+  return `<div class="prevue-info" aria-live="polite"><p class="prevue-kicker">${escapeHtml(event.kicker)}</p><h2>${escapeHtml(event.title)}</h2><p class="prevue-when">${escapeHtml(when)}</p>${body}</div>`;
 }
 function screenHtml(events                          , selected                           , label        )         {
   if (!events.length) {
-    return `<div class="wega-screen"><p class="wega-empty">NO LISTINGS THIS MONTH.</p><div class="wega-glass" aria-hidden="true"></div></div>`;
+    return `<div class="prevue-list" role="tablist" aria-label="${label}"><p class="prevue-empty">NO LISTINGS THIS MONTH.</p></div>`;
   }
   const cards = (clone         ) => events.map((event) => tabHtml(event, event.id === selected?.id, clone)).join("");
-  return `<div class="wega-screen" aria-label="${label}"><div class="wega-track">${cards(false)}${cards(true)}</div><div class="wega-glass" aria-hidden="true"></div></div>`;
+  return `<div class="prevue-list" role="tablist" aria-label="${label}"><div class="prevue-track">${cards(false)}${cards(true)}</div></div>`;
 }
 function renderEvents(partition           , month = 12, selectedId = "")         {
   if (partition.view === "empty") return '<p class="event-empty">NO NIGHTS ARE POSTED.</p>';
@@ -178,10 +178,10 @@ function renderEvents(partition           , month = 12, selectedId = "")        
   const next = viewMonth >= 12 ? " disabled" : "";
   const chips = GUIDE_MONTHS.map(([index, short]) => {
     const on = index === viewMonth;
-    return `<button type="button" class="wega-month${on ? " is-current" : ""}" data-guide-month="${index}" aria-selected="${on ? "true" : "false"}">${short}</button>`;
+    return `<button type="button" class="prevue-month${on ? " is-current" : ""}" data-guide-month="${index}" aria-selected="${on ? "true" : "false"}">${short}</button>`;
   }).join("");
   const label = monthName(viewMonth);
-  return `<div class="wega" data-month="${viewMonth}" data-selected="${escapeHtml(selected?.id ?? "")}"><div class="wega-bar"><p class="wega-year">${GUIDE_YEAR}</p><div class="wega-months" role="tablist" aria-label="${GUIDE_YEAR}"><button type="button" class="wega-step" data-guide-step="-1"${prev} aria-label="Previous month">◀</button>${chips}<button type="button" class="wega-step" data-guide-step="1"${next} aria-label="Next month">▶</button></div></div><div class="wega-set"><img class="wega-photo" src="assets/venue/crt-set.png" alt="" width="1024" height="1024"><div class="wega-bezel">${screenHtml(events, selected, label)}</div></div>${infoHtml(selected, viewMonth)}</div>`;
+  return `<div class="prevue" data-month="${viewMonth}" data-selected="${escapeHtml(selected?.id ?? "")}"><div class="prevue-top"><p class="prevue-name">PULL UP</p><p class="prevue-year">${GUIDE_YEAR}</p></div><div class="prevue-months" role="tablist" aria-label="${GUIDE_YEAR}"><button type="button" class="prevue-step" data-guide-step="-1"${prev} aria-label="Previous month">◀</button>${chips}<button type="button" class="prevue-step" data-guide-step="1"${next} aria-label="Next month">▶</button></div><div class="prevue-ruler"><span>DAY</span><span>${label}</span></div>${screenHtml(events, selected, label)}${infoHtml(selected, viewMonth)}</div>`;
 }
 function renderSocial(links                       )         {
   return links
@@ -238,7 +238,7 @@ if (typeof document !== "undefined") {
     } else return;
     event.preventDefault();
     paint(document, catalog, new Date());
-    const shown = list.querySelector(".wega-month.is-current");
+    const shown = list.querySelector(".prevue-month.is-current");
     if (shown && shown.scrollIntoView) shown.scrollIntoView({ inline: "center", block: "nearest" });
   });
   if (social) social.addEventListener("click", (event) => {
@@ -248,6 +248,6 @@ if (typeof document !== "undefined") {
     if (link.getAttribute("aria-disabled") === "true" || !link.hasAttribute("href")) event.preventDefault();
   });
   paint(document, catalog, new Date());
-  const shown = list && list.querySelector(".wega-month.is-current");
+  const shown = list && list.querySelector(".prevue-month.is-current");
   if (shown && shown.scrollIntoView) shown.scrollIntoView({ inline: "center", block: "nearest" });
 }
