@@ -119,6 +119,7 @@ const assets = [
   "assets/venue/cd-wall.jpg",
   "assets/venue/darrens-vhs-deck.png",
   "assets/venue/game-corner.jpg",
+  "assets/venue/album-wall.jpg",
   "assets/venue/pool-table.jpg",
   "assets/venue/record-wall.jpg",
   "assets/venue/retro-tv.jpg",
@@ -166,7 +167,7 @@ if (!html.includes("STAY IN<br>THE LOOP.")) fail('Social heading must stay STAY 
 if (!html.includes('class="page-bg bg-tv"')) fail("Social must keep the television background");
 const eventsPage = html.slice(html.indexOf('id="events"'), html.indexOf('id="gallery"'));
 const eventsBg = `<img src="${eventsBackground.src}" alt="" width="${eventsBackground.width}" height="${eventsBackground.height}">`;
-if (!eventsPage.includes(eventsBg)) fail("Events background must be the pool table photo from events-content.ts");
+if (!eventsPage.includes(eventsBg)) fail("Events background must match the photo in events-content.ts");
 if (eventsPage.includes("bg-artist") || eventsPage.includes("artist-wall.jpg")) {
   fail("Events background must not use the artist wall");
 }

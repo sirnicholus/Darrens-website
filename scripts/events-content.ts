@@ -132,7 +132,7 @@ export const socialLinks: readonly SocialLink[] = [
 
 /** Full-page background for Events. Decorative, so the page image uses an empty alt. */
 export const eventsBackground = {
-  src: "assets/venue/pool-table.jpg",
+  src: "assets/venue/album-wall.jpg",
   width: 771,
   height: 1024,
 } as const;
