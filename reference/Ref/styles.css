@@ -426,7 +426,8 @@ body:has(#let-him-cook.active) .site-header {
   box-shadow: 0 1px 2px #0003;
   pointer-events: none;
 }
-.polaroid img {
+.polaroid img,
+.polaroid-blank {
   display: block;
   width: 100%;
   height: auto;

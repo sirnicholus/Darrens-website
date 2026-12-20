@@ -223,29 +223,24 @@ if (!css.includes(".bg-games{background-image:url('assets/venue/game-corner.jpg'
 if (!gallery.includes('id="memory-wall"')) fail("Gallery must keep the two photo stacks and the footage deck");
 if ((gallery.match(/class="photo-stack"/g) ?? []).length !== 2) fail("The wall must show exactly two photo stacks");
 if ((gallery.match(/class="polaroid laser/g) ?? []).length !== 2) fail("Only the two category covers get a neon laser");
+if (!gallery.includes(">The venue</span>") || !gallery.includes(">The party</span>")) {
+  fail("The two photo galleries must stay labeled The venue and The party");
+}
 const stackViewAt = gallery.indexOf('class="stack-view"');
 const stackView = stackViewAt < 0 ? "" : gallery.slice(stackViewAt);
 if (stackView.includes("laser")) fail("Opened category prints must not carry the neon laser");
-const categories: Array<[string, string, Array<[string, string, string]>]> = [
-  ["venue", "The venue", [
-    ["assets/venue/record-wall.jpg", "Wall covered with classic CD artwork", "The wall"],
-    ["assets/venue/album-door.jpg", "Door surrounded by album and movie covers", "The door"],
-    ["assets/venue/retro-tv.jpg", "Wall of pop and hip-hop artist portraits", "Late night"],
-    ["assets/venue/cd-wall.jpg", "Vintage boombox, telephone, and wall art", "The corner"],
-  ]],
-  ["party", "The party", [
-    ["assets/venue/artist-wall.jpg", "Guests gathered at Darren's bar", "The crew"],
-    ["assets/venue/bar-wall.png", "Guest beside Darren's wall of record covers", "One more"],
-  ]],
-];
-for (const [name, label, prints] of categories) {
-  if (!gallery.includes(`data-stack="${name}"`)) fail(`Missing the ${label} stack`);
-  if (!gallery.includes(`>${label}</span>`)) fail(`Category cover must read ${label}`);
-  for (const [src, alt, caption] of prints) {
-    if (!stackView.includes(`src="${src}"`)) fail(`${label} is missing ${src}`);
-    if (!stackView.includes(`alt="${alt}"`)) fail(`${label} alt drifted for ${src}`);
-    if (!stackView.includes(`>${caption}</span>`)) fail(`${label} caption drifted for ${src}`);
-  }
+const galleryPhotos = [...gallery.matchAll(/<img\b[^>]*>/gi)].filter((match) => !match[0].includes("vcr-render"));
+if (galleryPhotos.length) fail("The venue and party galleries must stay empty until the next photo batch");
+for (const photo of [
+  "record-wall.jpg",
+  "album-door.jpg",
+  "retro-tv.jpg",
+  "cd-wall.jpg",
+  "artist-wall.jpg",
+  "bar-wall.png",
+  "boombox-corner.jpg",
+]) {
+  if (gallery.includes(photo)) fail(`Gallery still shows ${photo}`);
 }
 if (!gallery.includes('id="footage-vcr"') || !gallery.includes(">THE FOOTAGE</span>")) {
   fail("Footage must live in the VCR deck");
